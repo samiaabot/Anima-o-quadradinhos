@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animação quaradinhos</title>
+       <script src="https://code.jquery.com/jquery-3.7.1.slim.js" integrity="sha256-UgvvN8vBkgO0luPSUl2s8TIlOSYRoGFAX4jlCIm9Adc=" crossorigin="anonymous"></script>
+</head>
+<body>
+    <canvas id="quadro" width="600" height="600"></canvas>
+    <script>
+     $(document).ready(function(){
+        var canvas = $("#quadro")[0];
+        var ctx = canvas.getContext("2d");
+        lista = [];
+        function corRandom(){
+            var r = Math.floor(Math.random()*256);
+            var g = Math.floor(Math.random()*256);
+            var b = Math.floor(Math.random()*256);
+            return "rgb("+r+", "+g+", "+b+")";
+        }
+
+        function colisao(q1,q2){ 
+            var t1 = q1.y;
+            var t2 = q2.y;
+            var e1 = q1.x;
+            var e2 = q2.x;
+            var b1 = q1.y+20;
+            var b2 = q2.y+20;
+            var d1 = q1.x+20;
+            var d2 = q2.x+20;
+
+         if(b1 > t2 && t1 < b2 && e2 < d1 && d2 > e1){
+                return true;
+             }
+        }
+         
+        function retornaQuadrado(){
+            return {
+                x : Math.random() * (canvas.width - 20),
+                y: Math.random() * (canvas.height- 20),
+                vx: 2,
+                vy: 2,
+                cor: corRandom(),
+                desenha: function(){
+                    ctx.fillStyle = this.cor;
+                    ctx.fillRect(this.x,this.y,20,20);
+                },
+                atualiza: function(){
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    
+                }
+            }
+        }
+
+        for(var i = 0; i < 20; i++){
+            lista.push(retornaQuadrado());
+        }
+        function apagaTela(){
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+        }
+
+        function anima(){
+            apagaTela();
+            for(var i = 0; i < lista.length; i++){
+                lista[i].desenha();
+                lista[i].atualiza();
+
+
+              
+            }
+            for(var i = 0; i < lista.length; i++){
+                for(var j = i + 1; j < lista.length; j++){
+                if(colisao(lista[i], lista[j])){
+                    lista[i].vx *= -1;
+                    lista[i].vy *= -1;
+                    lista[j].vx *= -1;
+                    lista[j].vy *= -1;
+                     lista[i].atualiza();
+                     lista[j].atualiza();
+                }
+            }
+               if(lista[i].x <= 0){
+                    lista[i].vx = lista[i].vx * -1;
+                }
+
+                 if(lista[i].y <= 0){
+                    lista[i].vy = lista[i].vy * -1;
+                }
+
+                   if(lista[i].x + 20 >= canvas.width){
+                    lista[i].vx = lista[i].vx * -1;
+                }
+
+                 if(lista[i].y + 20 >= canvas.height){
+                    lista[i].vy = lista[i].vy * -1;
+                }
+        }
+
+            
+            requestAnimationFrame(anima);
+            
+
+        }
+        anima();
+     });
+    </script>
+</body>
+</html>
+
